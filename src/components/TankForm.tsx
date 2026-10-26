@@ -1,6 +1,5 @@
 import { useId } from 'react'
 import type { TankSetup, UnitSystem } from '../types'
-import { TANK_PRESETS } from '../data/tankPresets'
 import { calculatedVolumeL } from '../lib/calculations'
 import { MAX_DIMENSION_CM, MAX_VOLUME_L } from '../lib/constants'
 import {
@@ -13,6 +12,7 @@ import {
 } from '../lib/units'
 import { NumberField } from './NumberField'
 import { InfoTip } from './InfoTip'
+import { Segmented, type SegmentOption } from './Segmented'
 
 interface TankFormProps {
   setup: TankSetup
@@ -25,6 +25,11 @@ const DIMENSIONS = [
   { key: 'heightCm', label: 'Height' },
 ] as const
 
+const UNIT_OPTIONS: SegmentOption<UnitSystem>[] = [
+  { value: 'metric', label: 'Metric', hint: 'cm, litres' },
+  { value: 'imperial', label: 'Imperial', hint: 'inches, US gallons' },
+]
+
 export function TankForm({ setup, onChange }: TankFormProps) {
   const headingId = useId()
   const { units } = setup
@@ -32,8 +37,6 @@ export function TankForm({ setup, onChange }: TankFormProps) {
   const decimals = units === 'metric' ? 0 : 1
   const calculated = calculatedVolumeL(setup)
   const otherUnits: UnitSystem = units === 'metric' ? 'imperial' : 'metric'
-  // Show the user's own system first in the preset list.
-  const presetGroups: UnitSystem[] = units === 'metric' ? ['metric', 'imperial'] : ['imperial', 'metric']
 
   return (
     <section aria-labelledby={headingId}>
@@ -41,39 +44,13 @@ export function TankForm({ setup, onChange }: TankFormProps) {
         <h2 id={headingId} className="font-semibold">
           Tank size
         </h2>
-        <UnitToggle units={units} onChange={(u) => onChange((prev) => ({ ...prev, units: u }))} />
+        <Segmented
+          label="Units"
+          options={UNIT_OPTIONS}
+          value={units}
+          onChange={(u) => onChange((prev) => ({ ...prev, units: u }))}
+        />
       </div>
-
-      <label htmlFor={`${headingId}-preset`} className="mb-1.5 block text-sm font-medium">
-        Common sizes
-      </label>
-      <select
-        id={`${headingId}-preset`}
-        className="field mb-3"
-        value=""
-        onChange={(e) => {
-          const preset = TANK_PRESETS.find((p) => p.id === e.target.value)
-          if (!preset) return
-          onChange((prev) => ({
-            ...prev,
-            lengthCm: preset.lengthCm,
-            widthCm: preset.widthCm,
-            heightCm: preset.heightCm,
-            waterVolumeOverrideL: null,
-          }))
-        }}
-      >
-        <option value="">Choose a common tank size…</option>
-        {presetGroups.map((system) => (
-          <optgroup key={system} label={system === 'metric' ? 'Metric' : 'US gallons'}>
-            {TANK_PRESETS.filter((p) => p.system === system).map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.label}
-              </option>
-            ))}
-          </optgroup>
-        ))}
-      </select>
 
       <fieldset>
         <legend className="sr-only">Tank dimensions in {labels.length === 'cm' ? 'centimetres' : 'inches'}</legend>
@@ -122,47 +99,5 @@ export function TankForm({ setup, onChange }: TankFormProps) {
         }
       />
     </section>
-  )
-}
-
-function UnitToggle({ units, onChange }: { units: UnitSystem; onChange: (u: UnitSystem) => void }) {
-  const options: { value: UnitSystem; label: string; hint: string }[] = [
-    { value: 'metric', label: 'Metric', hint: 'cm, litres' },
-    { value: 'imperial', label: 'Imperial', hint: 'inches, US gallons' },
-  ]
-  return (
-    <div role="radiogroup" aria-label="Units" className="inline-flex rounded-lg bg-surface-2 p-1">
-      {options.map((o) => {
-        const checked = units === o.value
-        return (
-          <button
-            key={o.value}
-            type="button"
-            role="radio"
-            aria-checked={checked}
-            title={o.hint}
-            onClick={() => onChange(o.value)}
-            onKeyDown={(e) => {
-              if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
-                e.preventDefault()
-                const next = o.value === 'metric' ? 'imperial' : 'metric'
-                onChange(next)
-                const sibling = e.currentTarget.parentElement?.querySelector<HTMLButtonElement>(
-                  `[data-unit="${next}"]`,
-                )
-                sibling?.focus()
-              }
-            }}
-            data-unit={o.value}
-            tabIndex={checked ? 0 : -1}
-            className={`min-h-8 rounded-md px-3 text-sm font-medium transition-colors ${
-              checked ? 'bg-surface text-ink shadow-sm ring-1 ring-line' : 'text-muted hover:text-ink'
-            }`}
-          >
-            {o.label}
-          </button>
-        )
-      })}
-    </div>
   )
 }

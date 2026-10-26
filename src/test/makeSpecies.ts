@@ -41,6 +41,7 @@ export function makeSetup(overrides: Partial<TankSetup> = {}): TankSetup {
     widthCm: 30,
     heightCm: 36,
     waterVolumeOverrideL: null,
+    plants: 'none',
     filtersLph: [400],
     stock: [],
     ...overrides,

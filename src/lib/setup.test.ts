@@ -48,5 +48,7 @@ describe('sanitizeSetup', () => {
     expect(s.heightCm).toBe(40)
     expect(s.waterVolumeOverrideL).toBeNull()
     expect(s.filtersLph).toEqual([100, 0, null])
+    expect(s.plants).toBe('none')
+    expect(sanitizeSetup({ plants: 'heavy' }, () => true).plants).toBe('heavy')
   })
 })

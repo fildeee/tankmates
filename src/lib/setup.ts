@@ -1,4 +1,4 @@
-import type { Species, StockEntry, TankSetup } from '../types'
+import { PLANT_LEVELS, type PlantLevel, type Species, type StockEntry, type TankSetup } from '../types'
 import { MAX_DIMENSION_CM, MAX_FILTERS, MAX_FILTER_LPH, MAX_QUANTITY, MAX_VOLUME_L } from './constants'
 
 export const DEFAULT_SETUP: TankSetup = {
@@ -7,6 +7,7 @@ export const DEFAULT_SETUP: TankSetup = {
   widthCm: 30,
   heightCm: 36,
   waterVolumeOverrideL: null,
+  plants: 'none',
   filtersLph: [null],
   stock: [],
 }
@@ -56,6 +57,7 @@ export function sanitizeSetup(raw: unknown, isKnown: IsKnownSpecies): TankSetup 
     widthCm: measure(r.widthCm, MAX_DIMENSION_CM, DEFAULT_SETUP.widthCm),
     heightCm: measure(r.heightCm, MAX_DIMENSION_CM, DEFAULT_SETUP.heightCm),
     waterVolumeOverrideL: override != null && override > 0 ? clamp(override, 0, MAX_VOLUME_L) : null,
+    plants: PLANT_LEVELS.includes(r.plants as PlantLevel) ? (r.plants as PlantLevel) : 'none',
     filtersLph: filters.length > 0 ? filters : [null],
     stock: sanitizeStock(r.stock, isKnown),
   }

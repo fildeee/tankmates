@@ -67,7 +67,7 @@ export function ResultsPanel({ setup, metrics, warnings, tempRange, phRange, onC
                   Filtration
                   <InfoTip term="filtration capacity">
                     Compares your filter flow with a recommended flow of about five times the tank volume per hour,
-                    increased as the tank fills up. Higher is better.
+                    increased as the tank fills up and reduced for live plants. Higher is better.
                   </InfoTip>
                 </span>
               }

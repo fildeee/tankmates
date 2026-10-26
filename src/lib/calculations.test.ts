@@ -19,6 +19,7 @@ import {
 import {
   BASE_TURNOVER_PER_HOUR,
   CAPACITY_UNITS_PER_LITRE,
+  PLANT_FILTRATION_FACTOR,
   REFERENCE_FISH_LENGTH_CM,
   REFERENCE_TANK_HEIGHT_CM,
   STOCKING_TURNOVER_WEIGHT,
@@ -124,6 +125,21 @@ describe('filtration', () => {
 
   it('recommends the base turnover for an empty tank', () => {
     expect(recommendedFlowLph(100, 0)).toBeCloseTo(100 * BASE_TURNOVER_PER_HOUR)
+  })
+
+  it('lowers the recommendation as the tank gets more heavily planted', () => {
+    const flows = (['none', 'low', 'moderate', 'heavy'] as const).map((p) => recommendedFlowLph(100, 50, p))
+    expect(flows[0]).toBeCloseTo(recommendedFlowLph(100, 50))
+    for (let i = 1; i < flows.length; i++) expect(flows[i]).toBeLessThan(flows[i - 1])
+    expect(flows[3]).toBeCloseTo(flows[0] * PLANT_FILTRATION_FACTOR.heavy)
+  })
+
+  it('applies the plant level in the full metrics', () => {
+    const bare = calculateMetrics(makeSetup({ stock: [{ speciesId: 'reference', quantity: 5 }] }), lookup)
+    const planted = calculateMetrics(makeSetup({ plants: 'heavy', stock: [{ speciesId: 'reference', quantity: 5 }] }), lookup)
+    expect(planted.stockingPercent).toBeCloseTo(bare.stockingPercent!)
+    expect(planted.recommendedFlowLph).toBeLessThan(bare.recommendedFlowLph)
+    expect(planted.filtrationPercent!).toBeGreaterThan(bare.filtrationPercent!)
   })
 
   it('scales the recommendation up with stocking', () => {

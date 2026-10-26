@@ -63,6 +63,18 @@ export const TYPICAL_FILTER_TURNOVER_PER_HOUR = 6
  */
 export const STOCKING_TURNOVER_WEIGHT = 0.3
 
+/**
+ * Live plants take up ammonia and nitrate, doing part of the filter's job.
+ * The recommended flow is multiplied by the factor for the tank's plant level,
+ * so 0.8 means a heavily planted tank needs 20% less flow.
+ */
+export const PLANT_FILTRATION_FACTOR = {
+  none: 1,
+  low: 0.95,
+  moderate: 0.9,
+  heavy: 0.8,
+} as const
+
 // ---------------------------------------------------------------------------
 // Result thresholds (percentages)
 // ---------------------------------------------------------------------------

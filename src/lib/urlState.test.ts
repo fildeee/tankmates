@@ -20,6 +20,7 @@ describe('URL state', () => {
       widthCm: 30.5,
       heightCm: 40.6,
       waterVolumeOverrideL: 75.7,
+      plants: 'moderate',
       filtersLph: [378.5, 200],
       stock: [
         { speciesId: 'neon-tetra', quantity: 12 },
@@ -33,6 +34,12 @@ describe('URL state', () => {
   it('produces a compact query string that needs no escaping', () => {
     const qs = encodeSetup(makeSetup({ stock: [{ speciesId: 'neon-tetra', quantity: 10 }] }))
     expect(qs).toBe('u=m&d=60x30x36&f=400&s=neon-tetra.10')
+  })
+
+  it('encodes the plant level only when the tank is planted', () => {
+    expect(encodeSetup(makeSetup())).not.toContain('p=')
+    expect(encodeSetup(makeSetup({ plants: 'heavy' }))).toContain('p=h')
+    expect(decodeSetup('?p=zzz', isKnown)?.plants).toBe('none')
   })
 
   it('encodes an unknown (typical) filter as "t"', () => {

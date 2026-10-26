@@ -32,7 +32,7 @@ const parse = (text: string): number | null => {
 /**
  * A number input that keeps whatever the user is typing (e.g. "24." or "") while
  * reporting parsed values upward, and re-syncs only when the value changes from outside
- * (a preset, a unit switch, a shared link).
+ * (a unit switch, a shared link).
  */
 export function NumberField({
   label,

@@ -9,6 +9,7 @@ import { useMediaQuery } from './hooks/useMediaQuery'
 import { Header } from './components/Header'
 import { TankForm } from './components/TankForm'
 import { FilterForm } from './components/FilterForm'
+import { PlantForm } from './components/PlantForm'
 import { SpeciesSearch } from './components/SpeciesSearch'
 import { StockList } from './components/StockList'
 import { ResultsPanel } from './components/ResultsPanel'
@@ -92,6 +93,8 @@ export default function App() {
           {activeTab === 'tank' && (
             <div {...panelProps('tank')} tabIndex={0} className="relative min-h-0 flex-1 space-y-6 overflow-y-auto p-4 sm:p-5">
               <TankForm setup={setup} onChange={setSetup} />
+              <div className="border-t border-line" />
+              <PlantForm setup={setup} onChange={setSetup} />
               <div className="border-t border-line" />
               <FilterForm setup={setup} onChange={setSetup} />
             </div>

@@ -49,7 +49,8 @@ The calibration targets about 75% for 10 neon tetras and 6 corydoras in a 65 L t
 ### Filtration
 
 - **Unknown filter:** if you don't know your filter's flow, the first filter defaults to a *typical* filter for the tank size, `TYPICAL_FILTER_TURNOVER_PER_HOUR` (6) × water volume. It follows the tank volume until you type your own figure. While the flow is assumed, a weak result is only a heads-up asking for the real rating, not a problem. In share links this shows as `f=t`.
-- **Recommended flow** = `volume × 5 × (1 + 0.3 × stocking fraction)`. That is 5× turnover per hour for a lightly stocked tank, rising to 6.5× at 100% stocking.
+- **Recommended flow** = `volume × 5 × (1 + 0.3 × stocking fraction) × plant factor`. Without plants, that is 5× turnover per hour for a lightly stocked tank, rising to 6.5× at 100% stocking.
+- **Plant factor:** live plants take up ammonia and nitrate, so the Plants setting lowers the recommended flow. The factors are `PLANT_FILTRATION_FACTOR`: none 1.0, low 0.95, moderate 0.9, heavy 0.8. Plants do not change the stocking %. In share links the level is `p=l`, `p=m` or `p=h` (left out for none).
 - **Filtration %** = total flow of all filters ÷ recommended flow. Higher is better. The bar is green at 100% or more, amber from 85%, and red below 85%.
 
 ### Compatibility checks (`src/lib/compatibility.ts`)
@@ -153,7 +154,7 @@ src/
                 useTheme (light/dark switch), useMediaQuery
   lib/          calculations, compatibility, units, urlState, storage, constants,
                 setup (defaults and stock updates), search
-  data/         species/*.json batches, index.ts, tankPresets.ts
+  data/         species/*.json batches, index.ts
   config.ts     app name, tagline, contact email, site URL
   types.ts      shared types and the species category list
 ```

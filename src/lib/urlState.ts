@@ -1,15 +1,18 @@
-import type { TankSetup } from '../types'
+import type { PlantLevel, TankSetup } from '../types'
 import { sanitizeSetup, type IsKnownSpecies } from './setup'
 
 /*
  * Share links use short, readable query parameters that never need escaping:
- *   ?u=m&d=60x30x36&v=55&f=400_200&s=neon-tetra.10_bronze-cory.6
+ *   ?u=m&d=60x30x36&v=55&p=m&f=400_200&s=neon-tetra.10_bronze-cory.6
  *   u = units (m | i), d = length x width x height in cm, v = water volume override in L,
+ *   p = plants (n | l | m | h, left out when none),
  *   f = filter flows in L/h ("t" = typical, flow unknown), s = species id.quantity pairs.
  * Values are always metric so a link means the same thing whatever unit the viewer prefers.
  */
 
-const KEYS = ['u', 'd', 'v', 'f', 's'] as const
+const KEYS = ['u', 'd', 'v', 'p', 'f', 's'] as const
+
+const PLANT_CODES: Record<PlantLevel, string> = { none: 'n', low: 'l', moderate: 'm', heavy: 'h' }
 
 const num = (n: number) => String(Math.round(n * 10) / 10)
 
@@ -18,6 +21,7 @@ export function encodeSetup(setup: TankSetup): string {
   params.set('u', setup.units === 'imperial' ? 'i' : 'm')
   params.set('d', [setup.lengthCm, setup.widthCm, setup.heightCm].map(num).join('x'))
   if (setup.waterVolumeOverrideL != null) params.set('v', num(setup.waterVolumeOverrideL))
+  if (setup.plants !== 'none') params.set('p', PLANT_CODES[setup.plants])
   params.set('f', setup.filtersLph.map((f) => (f == null ? 't' : num(f))).join('_'))
   if (setup.stock.length > 0) {
     params.set('s', setup.stock.map((e) => `${e.speciesId}.${e.quantity}`).join('_'))
@@ -49,6 +53,7 @@ export function decodeSetup(search: string, isKnown: IsKnownSpecies): TankSetup 
       widthCm,
       heightCm,
       waterVolumeOverrideL: params.get('v'),
+      plants: (Object.keys(PLANT_CODES) as PlantLevel[]).find((k) => PLANT_CODES[k] === params.get('p')),
       filtersLph: params.get('f')?.split('_').map((f) => (f === 't' ? null : f)),
       stock,
     },

@@ -63,6 +63,11 @@ export interface Species {
 
 export type UnitSystem = 'metric' | 'imperial'
 
+/** How heavily the tank is planted with live plants. */
+export type PlantLevel = 'none' | 'low' | 'moderate' | 'heavy'
+
+export const PLANT_LEVELS: readonly PlantLevel[] = ['none', 'low', 'moderate', 'heavy']
+
 export interface StockEntry {
   speciesId: string
   quantity: number
@@ -76,6 +81,7 @@ export interface TankSetup {
   heightCm: number
   /** Actual water volume in litres, or null to use the volume calculated from dimensions. */
   waterVolumeOverrideL: number | null
+  plants: PlantLevel
   /**
    * Flow rate of each filter in litres per hour. null means "not sure": a typical
    * filter for the tank size is assumed (see TYPICAL_FILTER_TURNOVER_PER_HOUR).

@@ -1,7 +1,8 @@
-import type { Species, StockEntry, TankSetup } from '../types'
+import type { PlantLevel, Species, StockEntry, TankSetup } from '../types'
 import {
   BASE_TURNOVER_PER_HOUR,
   CAPACITY_UNITS_PER_LITRE,
+  PLANT_FILTRATION_FACTOR,
   FILTRATION_CAUTION_PERCENT,
   FILTRATION_GOOD_PERCENT,
   REFERENCE_FISH_LENGTH_CM,
@@ -77,11 +78,16 @@ export function filterFlowsLph(setup: TankSetup): number[] {
   return setup.filtersLph.map((f) => f ?? typical)
 }
 
-/** Recommended filter flow in L/h: a base turnover, scaled up as the tank fills. */
-export function recommendedFlowLph(volumeL: number, stockingPct: number): number {
+/**
+ * Recommended filter flow in L/h: a base turnover, scaled up as the tank fills
+ * and down when live plants share the work.
+ */
+export function recommendedFlowLph(volumeL: number, stockingPct: number, plants: PlantLevel = 'none'): number {
   if (!(volumeL > 0)) return 0
   const fraction = Math.max(0, stockingPct) / 100
-  return volumeL * BASE_TURNOVER_PER_HOUR * (1 + STOCKING_TURNOVER_WEIGHT * fraction)
+  return (
+    volumeL * BASE_TURNOVER_PER_HOUR * (1 + STOCKING_TURNOVER_WEIGHT * fraction) * PLANT_FILTRATION_FACTOR[plants]
+  )
 }
 
 /** Actual flow as a percentage of recommended flow (higher is better). Null when nothing to compare. */
@@ -122,7 +128,7 @@ export function calculateMetrics(setup: TankSetup, lookup: SpeciesLookup): TankM
   const capacity = tankCapacity(volumeL, setup.heightCm)
   const stockingPct = stockingPercent(bioload, capacity)
   const flowLph = totalFlowLph(filterFlowsLph(setup))
-  const recommended = recommendedFlowLph(volumeL, stockingPct ?? 0)
+  const recommended = recommendedFlowLph(volumeL, stockingPct ?? 0, setup.plants)
   return {
     volumeL,
     bioload,
