@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addSpecies, clearStock, DEFAULT_SETUP, removeSpecies, sanitizeSetup, setQuantity } from './setup'
+import { addSpecies, clearStock, DEFAULT_SETUP, removeSpecies, setQuantity } from './setup'
 import { MAX_QUANTITY } from './constants'
 import { makeSpecies } from '../test/makeSpecies'
 
@@ -28,27 +28,5 @@ describe('stock updates', () => {
     const s = addSpecies(addSpecies(DEFAULT_SETUP, solo), schooler)
     expect(removeSpecies(s, 'solo').stock.map((e) => e.speciesId)).toEqual(['schooler'])
     expect(clearStock(s)).toEqual(DEFAULT_SETUP)
-  })
-})
-
-describe('sanitizeSetup', () => {
-  it('falls back to defaults for junk', () => {
-    expect(sanitizeSetup(null, () => true)).toEqual(DEFAULT_SETUP)
-    expect(sanitizeSetup('nope', () => true)).toEqual(DEFAULT_SETUP)
-  })
-
-  it('keeps valid values and clamps silly ones', () => {
-    const s = sanitizeSetup(
-      { units: 'imperial', lengthCm: 999999, widthCm: -3, heightCm: '40', waterVolumeOverrideL: 0, filtersLph: [100, 'x', null] },
-      () => true,
-    )
-    expect(s.units).toBe('imperial')
-    expect(s.lengthCm).toBe(1000)
-    expect(s.widthCm).toBe(0)
-    expect(s.heightCm).toBe(40)
-    expect(s.waterVolumeOverrideL).toBeNull()
-    expect(s.filtersLph).toEqual([100, 0, null])
-    expect(s.plants).toBe('none')
-    expect(sanitizeSetup({ plants: 'heavy' }, () => true).plants).toBe('heavy')
   })
 })

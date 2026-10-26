@@ -1,5 +1,5 @@
-import { PLANT_LEVELS, type PlantLevel, type Species, type StockEntry, type TankSetup } from '../types'
-import { MAX_DIMENSION_CM, MAX_FILTERS, MAX_FILTER_LPH, MAX_QUANTITY, MAX_VOLUME_L } from './constants'
+import type { Species, TankSetup } from '../types'
+import { MAX_QUANTITY } from './constants'
 
 export const DEFAULT_SETUP: TankSetup = {
   units: 'metric',
@@ -12,56 +12,7 @@ export const DEFAULT_SETUP: TankSetup = {
   stock: [],
 }
 
-export type IsKnownSpecies = (id: string) => boolean
-
-const finite = (v: unknown): number | null => {
-  const n = typeof v === 'string' && v.trim() !== '' ? Number(v) : v
-  return typeof n === 'number' && Number.isFinite(n) ? n : null
-}
-
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v))
-
-/** A non-negative number within limits, or the fallback. */
-function measure(v: unknown, max: number, fallback: number): number {
-  const n = finite(v)
-  return n == null || n < 0 ? fallback : clamp(n, 0, max)
-}
-
-/** Merge duplicate species, clamp quantities and drop unknown ids. */
-export function sanitizeStock(raw: unknown, isKnown: IsKnownSpecies): StockEntry[] {
-  if (!Array.isArray(raw)) return []
-  const merged = new Map<string, number>()
-  for (const item of raw) {
-    if (!item || typeof item !== 'object') continue
-    const { speciesId, quantity } = item as Record<string, unknown>
-    const qty = finite(quantity)
-    if (typeof speciesId !== 'string' || !isKnown(speciesId) || qty == null || qty < 1) continue
-    merged.set(speciesId, clamp(Math.round((merged.get(speciesId) ?? 0) + qty), 1, MAX_QUANTITY))
-  }
-  return [...merged].map(([speciesId, quantity]) => ({ speciesId, quantity }))
-}
-
-/**
- * Turn anything (a decoded URL or other loose input) into a valid setup.
- * Missing or broken fields fall back to the defaults instead of throwing.
- */
-export function sanitizeSetup(raw: unknown, isKnown: IsKnownSpecies): TankSetup {
-  const r = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {}
-  const override = finite(r.waterVolumeOverrideL)
-  const filters = Array.isArray(r.filtersLph)
-    ? r.filtersLph.slice(0, MAX_FILTERS).map((f) => (f === null ? null : measure(f, MAX_FILTER_LPH, 0)))
-    : []
-  return {
-    units: r.units === 'imperial' ? 'imperial' : 'metric',
-    lengthCm: measure(r.lengthCm, MAX_DIMENSION_CM, DEFAULT_SETUP.lengthCm),
-    widthCm: measure(r.widthCm, MAX_DIMENSION_CM, DEFAULT_SETUP.widthCm),
-    heightCm: measure(r.heightCm, MAX_DIMENSION_CM, DEFAULT_SETUP.heightCm),
-    waterVolumeOverrideL: override != null && override > 0 ? clamp(override, 0, MAX_VOLUME_L) : null,
-    plants: PLANT_LEVELS.includes(r.plants as PlantLevel) ? (r.plants as PlantLevel) : 'none',
-    filtersLph: filters.length > 0 ? filters : [0],
-    stock: sanitizeStock(r.stock, isKnown),
-  }
-}
 
 // ---------------------------------------------------------------------------
 // Stock updates (all return a new setup)

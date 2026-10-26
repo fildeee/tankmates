@@ -1,31 +1,29 @@
 import { useEffect, useState } from 'react'
 import type { TankSetup } from '../types'
-import { getSpecies } from '../data'
 import { DEFAULT_SETUP } from '../lib/setup'
-import { decodeSetup, encodeSetup } from '../lib/urlState'
 
-const isKnown = (id: string) => getSpecies(id) !== undefined
+/** Saved by earlier versions; removed so no old tank can come back. */
+const LEGACY_STORAGE_KEY = 'tankmates:setup:v1'
 
-/** A link with a setup (shared, or this page reloaded) restores it; a plain visit starts empty. */
-function initialSetup(): TankSetup {
-  return decodeSetup(window.location.search, isKnown) ?? DEFAULT_SETUP
-}
-
-/**
- * The single source of truth for the user's tank. Every change is mirrored into
- * the address bar so the URL is always shareable and survives a reload.
- */
+/** The user's tank. Every visit starts empty and nothing is kept between visits. */
 export function useTankSetup() {
-  const [setup, setSetup] = useState<TankSetup>(initialSetup)
+  const [setup, setSetup] = useState<TankSetup>(DEFAULT_SETUP)
 
   useEffect(() => {
     try {
-      const url = `${window.location.pathname}?${encodeSetup(setup)}${window.location.hash}`
-      window.history.replaceState(window.history.state, '', url)
+      window.localStorage.removeItem(LEGACY_STORAGE_KEY)
     } catch {
-      // Some embedded browsers block history updates; the copy link button still works.
+      // Storage may be blocked; there is nothing to clean up then.
     }
-  }, [setup])
+    // Drop setup parameters left in old links so the address bar matches the empty tank.
+    if (window.location.search) {
+      try {
+        window.history.replaceState(window.history.state, '', `${window.location.pathname}${window.location.hash}`)
+      } catch {
+        // Some embedded browsers block history updates.
+      }
+    }
+  }, [])
 
   return [setup, setSetup] as const
 }

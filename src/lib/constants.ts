@@ -75,6 +75,17 @@ export const PLANT_FILTRATION_FACTOR = {
   heavy: 0.8,
 } as const
 
+/**
+ * Share of the box volume taken up by plants and the deeper substrate a planted tank needs.
+ * Only applied to the calculated volume; an actual water volume the user enters is used as is.
+ */
+export const PLANT_VOLUME_DISPLACEMENT = {
+  none: 0,
+  low: 0.02,
+  moderate: 0.05,
+  heavy: 0.08,
+} as const
+
 // ---------------------------------------------------------------------------
 // Result thresholds (percentages)
 // ---------------------------------------------------------------------------

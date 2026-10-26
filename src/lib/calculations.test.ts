@@ -20,6 +20,7 @@ import {
   BASE_TURNOVER_PER_HOUR,
   CAPACITY_UNITS_PER_LITRE,
   PLANT_FILTRATION_FACTOR,
+  PLANT_VOLUME_DISPLACEMENT,
   REFERENCE_FISH_LENGTH_CM,
   REFERENCE_TANK_HEIGHT_CM,
   STOCKING_TURNOVER_WEIGHT,
@@ -72,6 +73,12 @@ describe('volume', () => {
   it('prefers a positive override', () => {
     expect(waterVolumeL(makeSetup({ waterVolumeOverrideL: 55 }))).toBe(55)
     expect(waterVolumeL(makeSetup({ waterVolumeOverrideL: 0 }))).toBeCloseTo(64.8)
+  })
+
+  it('takes plant displacement off the calculated volume but not an override', () => {
+    expect(waterVolumeL(makeSetup({ plants: 'heavy' }))).toBeCloseTo(64.8 * 0.92)
+    expect(waterVolumeL(makeSetup({ plants: 'moderate' }))).toBeCloseTo(64.8 * 0.95)
+    expect(waterVolumeL(makeSetup({ plants: 'heavy', waterVolumeOverrideL: 55 }))).toBe(55)
   })
 })
 
@@ -137,7 +144,7 @@ describe('filtration', () => {
   it('applies the plant level in the full metrics', () => {
     const bare = calculateMetrics(makeSetup({ stock: [{ speciesId: 'reference', quantity: 5 }] }), lookup)
     const planted = calculateMetrics(makeSetup({ plants: 'heavy', stock: [{ speciesId: 'reference', quantity: 5 }] }), lookup)
-    expect(planted.stockingPercent).toBeCloseTo(bare.stockingPercent!)
+    expect(planted.stockingPercent).toBeCloseTo(bare.stockingPercent! / (1 - PLANT_VOLUME_DISPLACEMENT.heavy))
     expect(planted.recommendedFlowLph).toBeLessThan(bare.recommendedFlowLph)
     expect(planted.filtrationPercent!).toBeGreaterThan(bare.filtrationPercent!)
   })

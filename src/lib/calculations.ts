@@ -3,6 +3,7 @@ import {
   BASE_TURNOVER_PER_HOUR,
   CAPACITY_UNITS_PER_LITRE,
   PLANT_FILTRATION_FACTOR,
+  PLANT_VOLUME_DISPLACEMENT,
   FILTRATION_CAUTION_PERCENT,
   FILTRATION_GOOD_PERCENT,
   REFERENCE_FISH_LENGTH_CM,
@@ -37,11 +38,11 @@ export function calculatedVolumeL(setup: Pick<TankSetup, 'lengthCm' | 'widthCm' 
   return boxVolumeLitres(setup.lengthCm, setup.widthCm, setup.heightCm)
 }
 
-/** Actual water volume: the user's override if given, otherwise the box volume. */
+/** Actual water volume: the user's override if given, otherwise the box volume less what plants take up. */
 export function waterVolumeL(setup: TankSetup): number {
   return setup.waterVolumeOverrideL != null && setup.waterVolumeOverrideL > 0
     ? setup.waterVolumeOverrideL
-    : calculatedVolumeL(setup)
+    : calculatedVolumeL(setup) * (1 - PLANT_VOLUME_DISPLACEMENT[setup.plants])
 }
 
 /** Capacity multiplier from surface area per litre, which for a box depends only on height. */

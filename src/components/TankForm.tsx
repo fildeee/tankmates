@@ -1,6 +1,6 @@
 import { useId } from 'react'
 import type { TankSetup, UnitSystem } from '../types'
-import { calculatedVolumeL } from '../lib/calculations'
+import { calculatedVolumeL, waterVolumeL } from '../lib/calculations'
 import { MAX_DIMENSION_CM, MAX_VOLUME_L } from '../lib/constants'
 import {
   formatVolume,
@@ -36,6 +36,8 @@ export function TankForm({ setup, onChange }: TankFormProps) {
   const labels = unitLabels(units)
   const decimals = units === 'metric' ? 0 : 1
   const calculated = calculatedVolumeL(setup)
+  // Plants take some of the box volume unless the user entered their own water volume.
+  const afterPlants = setup.waterVolumeOverrideL == null && setup.plants !== 'none' ? waterVolumeL(setup) : null
   const otherUnits: UnitSystem = units === 'metric' ? 'imperial' : 'metric'
 
   return (
@@ -61,6 +63,7 @@ export function TankForm({ setup, onChange }: TankFormProps) {
               label={label}
               unit={labels.length}
               decimals={decimals}
+              blankZero
               max={lengthToDisplay(MAX_DIMENSION_CM, units)}
               value={lengthToDisplay(setup[key], units)}
               onChange={(v) => onChange((prev) => ({ ...prev, [key]: lengthFromDisplay(v ?? 0, units) }))}
@@ -73,6 +76,11 @@ export function TankForm({ setup, onChange }: TankFormProps) {
         Calculated volume:{' '}
         <strong className="font-semibold text-ink">{formatVolume(calculated, units)}</strong>{' '}
         <span>({formatVolume(calculated, otherUnits)})</span>
+        {afterPlants != null && calculated > 0 && (
+          <>
+            {' '}· about <strong className="font-semibold text-ink">{formatVolume(afterPlants, units)}</strong> after plants
+          </>
+        )}
       </p>
 
       <NumberField

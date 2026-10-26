@@ -1,12 +1,11 @@
-import { useEffect, useId, useState } from 'react'
+import { useId, useState } from 'react'
 import type { Range, TankSetup, Warning } from '../types'
 import { filtrationLevel, stockingLevel, type Level, type TankMetrics } from '../lib/calculations'
-import { buildShareUrl } from '../lib/urlState'
 import { formatFlow, formatTemperatureRange, formatVolume, roundTo } from '../lib/units'
 import { InfoTip } from './InfoTip'
 import { Meter } from './Meter'
 import { WarningList } from './WarningList'
-import { CheckIcon, LinkIcon, TrashIcon } from './icons'
+import { TrashIcon } from './icons'
 
 interface ResultsPanelProps {
   setup: TankSetup
@@ -107,10 +106,11 @@ export function ResultsPanel({ setup, metrics, warnings, tempRange, phRange, onC
         )}
       </div>
 
-      <div className="flex shrink-0 flex-wrap gap-2 border-t border-line px-4 py-3 sm:px-5">
-        <CopyLinkButton setup={setup} />
-        {hasFish && <ClearTankButton onConfirm={onClear} />}
-      </div>
+      {hasFish && (
+        <div className="flex shrink-0 flex-wrap gap-2 border-t border-line px-4 py-3 sm:px-5">
+          <ClearTankButton onConfirm={onClear} />
+        </div>
+      )}
     </section>
   )
 }
@@ -140,56 +140,6 @@ function EmptyState() {
         Add fish in the Fish tab to see stocking, filtration and compatibility results here as you go.
       </p>
     </div>
-  )
-}
-
-async function copyText(text: string): Promise<boolean> {
-  try {
-    await navigator.clipboard.writeText(text)
-    return true
-  } catch {
-    // Fallback for browsers without the async clipboard API (or without permission).
-    try {
-      const area = document.createElement('textarea')
-      area.value = text
-      area.setAttribute('readonly', '')
-      area.style.position = 'fixed'
-      area.style.opacity = '0'
-      document.body.appendChild(area)
-      area.select()
-      const ok = document.execCommand('copy')
-      area.remove()
-      return ok
-    } catch {
-      return false
-    }
-  }
-}
-
-function CopyLinkButton({ setup }: { setup: TankSetup }) {
-  const [status, setStatus] = useState<'idle' | 'copied' | 'failed'>('idle')
-
-  useEffect(() => {
-    if (status === 'idle') return
-    const timer = window.setTimeout(() => setStatus('idle'), 2500)
-    return () => window.clearTimeout(timer)
-  }, [status])
-
-  return (
-    <>
-      <button
-        type="button"
-        className="btn-primary"
-        onClick={async () => setStatus((await copyText(buildShareUrl(setup, window.location.href))) ? 'copied' : 'failed')}
-      >
-        {status === 'copied' ? <CheckIcon className="size-4" /> : <LinkIcon className="size-4" />}
-        {status === 'copied' ? 'Copied' : 'Copy link'}
-      </button>
-      <span role="status" aria-live="polite" className={status === 'failed' ? 'self-center text-sm text-bad' : 'sr-only'}>
-        {status === 'copied' && 'Link copied to clipboard.'}
-        {status === 'failed' && "Couldn't copy. The link is in your address bar."}
-      </span>
-    </>
   )
 }
 

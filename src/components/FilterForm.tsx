@@ -47,6 +47,7 @@ export function FilterForm({ setup, onChange }: FilterFormProps) {
                 }
                 unit={flowUnit}
                 decimals={0}
+                blankZero
                 max={flowToDisplay(MAX_FILTER_LPH, units)}
                 placeholder={typical > 0 ? `e.g. ${Math.round(flowToDisplay(typical, units))}` : undefined}
                 value={flowToDisplay(flow ?? typical, units)}

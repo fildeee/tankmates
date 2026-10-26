@@ -9,7 +9,7 @@ TankMates is a simple, free freshwater aquarium stocking calculator. Enter your 
 
 Everything fits on one screen with no page scrolling. On wider screens, **Tank** and **Fish** tabs sit on the left and live results on the right. On phones, results get their own tab, and a summary strip stays visible while you edit. A button in the header switches between light and dark mode; the page follows the system setting until you choose.
 
-It is one page with no accounts, backend, ads or analytics. Everything runs in the browser. A plain visit starts with an empty tank (all dimensions and the filter flow at 0). Your tank is encoded in the URL as you edit, so reloading keeps it and a copied link reproduces it exactly.
+It is one page with no accounts, backend, ads or analytics. Everything runs in the browser. Every visit starts with an empty tank: no fish and empty fields. Nothing is saved between visits or put in the URL.
 
 > **The species data is unverified.** All 335 species entries were written from general aquarium knowledge and every one has `verified: false`. Sizes, temperatures, pH ranges, minimum tanks and temperaments need checking against reliable sources before you rely on them. See [Adding or editing species](#adding-or-editing-species).
 
@@ -41,6 +41,7 @@ All calculation code is pure TypeScript in `src/lib/`, separate from the React c
 1. **Bioload per fish** = `(adultSizeCm / 5) ^ 1.7 × bodyMassFactor`
    A 5 cm average-bodied fish scores 1 unit. Bioload grows faster than length because bigger fish have far more mass. The exponent of 1.7 sits between linear (1) and full body mass (3), since waste output grows a little slower than mass. `bodyMassFactor` is set per species. Rough guide: shrimp 0.2, slender fish 0.7–0.8, average 1.0, deep-bodied 1.3–1.5, heavy waste producers such as plecos, goldfish and big cichlids 1.8–2.5.
 2. **Tank capacity** = `actual water volume (L) × 0.33 × surface factor`
+   The actual water volume is the figure you enter, or else the box volume less what plants and their substrate take up (`PLANT_VOLUME_DISPLACEMENT`: none 0%, low 2%, moderate 5%, heavy 8%). Through the volume, plants slightly raise the stocking % and lower the typical filter flow.
    The surface factor is `(40 / tank height in cm) ^ 0.25`, clamped to 0.85–1.15. For a rectangular tank, surface area per litre depends only on height, so shallow tanks get a small bonus for better gas exchange and tall tanks a small penalty.
 3. **Stocking %** = total bioload ÷ capacity × 100. The bar is green below 85%, amber from 85% to 100%, and red above 100%.
 
@@ -48,9 +49,9 @@ The calibration targets about 75% for 10 neon tetras and 6 corydoras in a 65 L t
 
 ### Filtration
 
-- **Unknown filter:** the flow starts at 0. If you don't know your filter's flow, **Not sure? Use the typical value** switches the first filter to a *typical* filter for the tank size, `TYPICAL_FILTER_TURNOVER_PER_HOUR` (6) × water volume. It follows the tank volume until you type your own figure. While the flow is assumed, a weak result is only a heads-up asking for the real rating, not a problem. In share links this shows as `f=t`.
+- **Unknown filter:** the flow starts empty. If you don't know your filter's flow, **Not sure? Use the typical value** switches the first filter to a *typical* filter for the tank size, `TYPICAL_FILTER_TURNOVER_PER_HOUR` (6) × water volume. It follows the tank volume until you type your own figure. While the flow is assumed, a weak result is only a heads-up asking for the real rating, not a problem.
 - **Recommended flow** = `volume × 5 × (1 + 0.3 × stocking fraction) × plant factor`. Without plants, that is 5× turnover per hour for a lightly stocked tank, rising to 6.5× at 100% stocking.
-- **Plant factor:** live plants take up ammonia and nitrate, so the Plants setting lowers the recommended flow. The factors are `PLANT_FILTRATION_FACTOR`: none 1.0, low 0.95, moderate 0.9, heavy 0.8. Plants do not change the stocking %. In share links the level is `p=l`, `p=m` or `p=h` (left out for none).
+- **Plant factor:** live plants take up ammonia and nitrate, so the Plants setting lowers the recommended flow. The factors are `PLANT_FILTRATION_FACTOR`: none 1.0, low 0.95, moderate 0.9, heavy 0.8.
 - **Filtration %** = total flow of all filters ÷ recommended flow. Higher is better. The bar is green at 100% or more, amber from 85%, and red below 85%.
 
 ### Compatibility checks (`src/lib/compatibility.ts`)
@@ -102,7 +103,7 @@ Species live in `src/data/species/` as JSON batch files of about 50 entries each
 
 - **Editing:** change the values in the JSON file. Once you have checked an entry against reliable sources, set `"verified": true` and update the `verified` expectation in `src/data/species.test.ts` (it currently requires every entry to be unverified).
 - **Adding:** add the entry to any batch file, or create a new `batch-08-….json` and import it in `src/data/index.ts`.
-- **Never rename an `id`.** Share links and saved tanks refer to species by id.
+- **Never rename an `id`.** The app refers to species by id.
 - **`notes`** are shown as heads-up warnings. Write each one as a single sentence that names the issue and what to do, ending with a full stop.
 - **`category`** must be one of the ids in `CATEGORIES` in `src/types.ts`.
 - **`predatory`** means the species will eat tankmates small enough to fit in its mouth, including opportunists like angelfish.
@@ -150,9 +151,9 @@ src/
   components/   Header, TankForm, FilterForm, SpeciesSearch, StockList, SpeciesInfo,
                 ResultsPanel, WarningList, Footer, plus small shared pieces
                 (Tabs, SummaryStrip, NumberField, InfoTip, Meter, icons)
-  hooks/        useTankSetup (state and URL syncing),
+  hooks/        useTankSetup (tank state),
                 useTheme (light/dark switch), useMediaQuery
-  lib/          calculations, compatibility, units, urlState, constants,
+  lib/          calculations, compatibility, units, constants,
                 setup (defaults and stock updates), search
   data/         species/*.json batches, index.ts
   config.ts     app name, tagline, contact email, site URL
