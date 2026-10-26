@@ -9,7 +9,7 @@ TankMates is a simple, free freshwater aquarium stocking calculator. Enter your 
 
 Everything fits on one screen with no page scrolling. On wider screens, **Tank** and **Fish** tabs sit on the left and live results on the right. On phones, results get their own tab, and a summary strip stays visible while you edit. A button in the header switches between light and dark mode; the page follows the system setting until you choose.
 
-It is one page with no accounts, backend, ads or analytics. Everything runs in the browser. Your tank is saved in your browser's localStorage and encoded in the URL, so a copied link reproduces the tank exactly.
+It is one page with no accounts, backend, ads or analytics. Everything runs in the browser. A plain visit starts with an empty tank (all dimensions and the filter flow at 0). Your tank is encoded in the URL as you edit, so reloading keeps it and a copied link reproduces it exactly.
 
 > **The species data is unverified.** All 335 species entries were written from general aquarium knowledge and every one has `verified: false`. Sizes, temperatures, pH ranges, minimum tanks and temperaments need checking against reliable sources before you rely on them. See [Adding or editing species](#adding-or-editing-species).
 
@@ -48,7 +48,7 @@ The calibration targets about 75% for 10 neon tetras and 6 corydoras in a 65 L t
 
 ### Filtration
 
-- **Unknown filter:** if you don't know your filter's flow, the first filter defaults to a *typical* filter for the tank size, `TYPICAL_FILTER_TURNOVER_PER_HOUR` (6) × water volume. It follows the tank volume until you type your own figure. While the flow is assumed, a weak result is only a heads-up asking for the real rating, not a problem. In share links this shows as `f=t`.
+- **Unknown filter:** the flow starts at 0. If you don't know your filter's flow, **Not sure? Use the typical value** switches the first filter to a *typical* filter for the tank size, `TYPICAL_FILTER_TURNOVER_PER_HOUR` (6) × water volume. It follows the tank volume until you type your own figure. While the flow is assumed, a weak result is only a heads-up asking for the real rating, not a problem. In share links this shows as `f=t`.
 - **Recommended flow** = `volume × 5 × (1 + 0.3 × stocking fraction) × plant factor`. Without plants, that is 5× turnover per hour for a lightly stocked tank, rising to 6.5× at 100% stocking.
 - **Plant factor:** live plants take up ammonia and nitrate, so the Plants setting lowers the recommended flow. The factors are `PLANT_FILTRATION_FACTOR`: none 1.0, low 0.95, moderate 0.9, heavy 0.8. Plants do not change the stocking %. In share links the level is `p=l`, `p=m` or `p=h` (left out for none).
 - **Filtration %** = total flow of all filters ÷ recommended flow. Higher is better. The bar is green at 100% or more, amber from 85%, and red below 85%.
@@ -150,9 +150,9 @@ src/
   components/   Header, TankForm, FilterForm, SpeciesSearch, StockList, SpeciesInfo,
                 ResultsPanel, WarningList, Footer, plus small shared pieces
                 (Tabs, SummaryStrip, NumberField, InfoTip, Meter, icons)
-  hooks/        useTankSetup (state, localStorage saving, URL syncing),
+  hooks/        useTankSetup (state and URL syncing),
                 useTheme (light/dark switch), useMediaQuery
-  lib/          calculations, compatibility, units, urlState, storage, constants,
+  lib/          calculations, compatibility, units, urlState, constants,
                 setup (defaults and stock updates), search
   data/         species/*.json batches, index.ts
   config.ts     app name, tagline, contact email, site URL

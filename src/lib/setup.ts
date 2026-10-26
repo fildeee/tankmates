@@ -3,12 +3,12 @@ import { MAX_DIMENSION_CM, MAX_FILTERS, MAX_FILTER_LPH, MAX_QUANTITY, MAX_VOLUME
 
 export const DEFAULT_SETUP: TankSetup = {
   units: 'metric',
-  lengthCm: 60,
-  widthCm: 30,
-  heightCm: 36,
+  lengthCm: 0,
+  widthCm: 0,
+  heightCm: 0,
   waterVolumeOverrideL: null,
   plants: 'none',
-  filtersLph: [null],
+  filtersLph: [0],
   stock: [],
 }
 
@@ -42,7 +42,7 @@ export function sanitizeStock(raw: unknown, isKnown: IsKnownSpecies): StockEntry
 }
 
 /**
- * Turn anything (parsed JSON from storage, a decoded URL) into a valid setup.
+ * Turn anything (a decoded URL or other loose input) into a valid setup.
  * Missing or broken fields fall back to the defaults instead of throwing.
  */
 export function sanitizeSetup(raw: unknown, isKnown: IsKnownSpecies): TankSetup {
@@ -58,7 +58,7 @@ export function sanitizeSetup(raw: unknown, isKnown: IsKnownSpecies): TankSetup 
     heightCm: measure(r.heightCm, MAX_DIMENSION_CM, DEFAULT_SETUP.heightCm),
     waterVolumeOverrideL: override != null && override > 0 ? clamp(override, 0, MAX_VOLUME_L) : null,
     plants: PLANT_LEVELS.includes(r.plants as PlantLevel) ? (r.plants as PlantLevel) : 'none',
-    filtersLph: filters.length > 0 ? filters : [null],
+    filtersLph: filters.length > 0 ? filters : [0],
     stock: sanitizeStock(r.stock, isKnown),
   }
 }

@@ -44,7 +44,7 @@ describe('sanitizeSetup', () => {
     )
     expect(s.units).toBe('imperial')
     expect(s.lengthCm).toBe(1000)
-    expect(s.widthCm).toBe(DEFAULT_SETUP.widthCm)
+    expect(s.widthCm).toBe(0)
     expect(s.heightCm).toBe(40)
     expect(s.waterVolumeOverrideL).toBeNull()
     expect(s.filtersLph).toEqual([100, 0, null])
