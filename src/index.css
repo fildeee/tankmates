@@ -1,0 +1,168 @@
+@import 'tailwindcss';
+
+/*
+ * Semantic colour tokens. Light is the default. Dark applies when the system prefers it
+ * (unless the user picked light with the theme button), or when the user picked dark.
+ * The choice is stored as data-theme on <html>; see src/hooks/useTheme.ts.
+ */
+:root {
+  color-scheme: light;
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --surface-2: #f1f3f6;
+  --line: #e3e6eb;
+  --ink: #111827;
+  --muted: #5f6b7a;
+  --accent: #0e7490;
+  --accent-strong: #155e75;
+  --accent-soft: #e8f6f9;
+  --on-accent: #ffffff;
+  --good: #15803d;
+  --good-bar: #22c55e;
+  --caution: #a15c07;
+  --caution-bar: #f2b10c;
+  --caution-soft: #fef8e6;
+  --bad: #c0262d;
+  --bad-bar: #ef4444;
+  --bad-soft: #fdf2f2;
+  --on-bad: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+  color-scheme: dark;
+  --bg: #0b0d10;
+  --surface: #121519;
+  --surface-2: #1a1e24;
+  --line: #262b32;
+  --ink: #eef1f4;
+  --muted: #9aa4b1;
+  --accent: #5ccfe6;
+  --accent-strong: #93e1f0;
+  --accent-soft: #10262c;
+  --on-accent: #062027;
+  --good: #4ade80;
+  --good-bar: #22c55e;
+  --caution: #fbbf24;
+  --caution-bar: #eab308;
+  --caution-soft: #241c0c;
+  --bad: #f87171;
+  --bad-bar: #ef4444;
+  --bad-soft: #261315;
+  --on-bad: #1a0606;
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0b0d10;
+  --surface: #121519;
+  --surface-2: #1a1e24;
+  --line: #262b32;
+  --ink: #eef1f4;
+  --muted: #9aa4b1;
+  --accent: #5ccfe6;
+  --accent-strong: #93e1f0;
+  --accent-soft: #10262c;
+  --on-accent: #062027;
+  --good: #4ade80;
+  --good-bar: #22c55e;
+  --caution: #fbbf24;
+  --caution-bar: #eab308;
+  --caution-soft: #241c0c;
+  --bad: #f87171;
+  --bad-bar: #ef4444;
+  --bad-soft: #261315;
+  --on-bad: #1a0606;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+  --color-good: var(--good);
+  --color-good-bar: var(--good-bar);
+  --color-caution: var(--caution);
+  --color-caution-bar: var(--caution-bar);
+  --color-caution-soft: var(--caution-soft);
+  --color-bad: var(--bad);
+  --color-bad-bar: var(--bad-bar);
+  --color-bad-soft: var(--bad-soft);
+  --color-on-bad: var(--on-bad);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-bg text-ink antialiased;
+    font-size: 1rem;
+    line-height: 1.5;
+    font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 0.375rem;
+  }
+
+  input[type='number'] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+
+  input[type='number']::-webkit-inner-spin-button,
+  input[type='number']::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+}
+
+/* Reusable component classes. @utility (rather than @layer components) lets them @apply each other. */
+@utility card {
+  @apply rounded-2xl border border-line bg-surface;
+}
+
+@utility field {
+  @apply w-full rounded-lg border border-line bg-surface px-3 py-2 text-base text-ink transition-colors placeholder:text-muted/60 hover:border-muted/50;
+
+  &:focus-visible {
+    outline-offset: 0;
+  }
+}
+
+@utility btn {
+  @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+@utility btn-primary {
+  @apply btn bg-accent text-on-accent hover:bg-accent-strong;
+}
+
+@utility btn-secondary {
+  @apply btn border border-line bg-surface text-ink hover:bg-surface-2;
+}
+
+@utility btn-icon {
+  @apply inline-flex size-10 shrink-0 items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface-2 hover:text-ink disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
